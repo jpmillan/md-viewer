@@ -251,21 +251,78 @@ mark { background: #58a6ff33; color: #e6edf3; border-radius: 2px; padding: 0 1px
   width: 440px;
   box-shadow: 0 16px 48px rgba(0,0,0,0.4);
 }
-.folder-modal h2 { font-size: 18px; margin-bottom: 8px; }
-.folder-modal p { font-size: 13px; color: #8b949e; margin-bottom: 16px; }
-.folder-modal input {
-  width: 100%;
+.folder-modal-lg { width: 560px; }
+.folder-modal h2 { font-size: 18px; margin-bottom: 12px; }
+.folder-path-bar { display: flex; gap: 6px; margin-bottom: 8px; }
+.folder-path-bar input {
+  flex: 1;
   background: #0d1117;
   border: 1px solid #30363d;
   border-radius: 6px;
-  padding: 8px 12px;
+  padding: 6px 10px;
   color: #e6edf3;
-  font-size: 14px;
+  font-size: 13px;
   font-family: inherit;
   outline: none;
+}
+.folder-path-bar input:focus { border-color: #58a6ff; }
+.btn-sm {
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  border: 1px solid #30363d;
+  background: #21262d;
+  color: #c9d1d9;
+  font-family: inherit;
+  white-space: nowrap;
+}
+.btn-sm:hover { background: #30363d; }
+.btn-home { border-color: #58a6ff33; color: #58a6ff; }
+.btn-home:hover { background: #58a6ff22; }
+.folder-breadcrumb {
+  font-size: 12px;
+  color: #8b949e;
+  margin-bottom: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.folder-breadcrumb span { cursor: pointer; }
+.folder-breadcrumb span:hover { color: #58a6ff; text-decoration: underline; }
+.folder-breadcrumb .sep { color: #484f58; cursor: default; margin: 0 2px; }
+.folder-breadcrumb .sep:hover { color: #484f58; text-decoration: none; }
+.folder-list {
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  max-height: 320px;
+  overflow-y: auto;
   margin-bottom: 16px;
 }
-.folder-modal input:focus { border-color: #58a6ff; }
+.folder-list:empty::after {
+  content: 'No folders here';
+  display: block;
+  padding: 20px;
+  color: #484f58;
+  text-align: center;
+  font-size: 13px;
+}
+.folder-list-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  font-size: 13px;
+  color: #c9d1d9;
+  cursor: pointer;
+  border-bottom: 1px solid #21262d;
+}
+.folder-list-item:last-child { border-bottom: none; }
+.folder-list-item:hover { background: #1c2128; color: #58a6ff; }
+.folder-list-item .folder-list-icon { font-size: 14px; width: 18px; text-align: center; flex-shrink: 0; }
+.folder-list-item .folder-list-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.folder-list-item .folder-list-count { margin-left: auto; font-size: 11px; color: #484f58; flex-shrink: 0; }
 .folder-dialog-buttons { display: flex; justify-content: flex-end; gap: 8px; }
 .btn-primary, .btn-secondary {
   padding: 6px 16px;

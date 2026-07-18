@@ -1,3 +1,0 @@
-This is a plain text file.
-
-It is also viewable in the markdown viewer.

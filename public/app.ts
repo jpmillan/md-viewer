@@ -48,6 +48,19 @@ interface HighlightResult {
   context: string;
 }
 
+interface BrowseEntry {
+  name: string;
+  path: string;
+  isDir: boolean;
+}
+
+interface BrowseResponse {
+  path: string;
+  entries: BrowseEntry[];
+  parent: string;
+  error?: string;
+}
+
 // --- State ---
 
 let currentFolder: string | null = null;
@@ -57,6 +70,7 @@ let searchLoading = false;
 let selectedResultIndex = -1;
 let currentFile: string | null = null;
 let searchDebounce: ReturnType<typeof setTimeout> | undefined;
+let browsePath: string | null = null;
 
 // --- DOM helpers ---
 
@@ -161,17 +175,99 @@ function goHome(): void {
 
 // --- Folder dialog ---
 
-function showFolderDialog(): void {
+async function showFolderDialog(): Promise<void> {
   const dlg = $('#folder-dialog');
-  const input = $('#folder-input') as HTMLInputElement;
   dlg.style.display = '';
+  const input = $('#folder-input') as HTMLInputElement;
   input.value = currentFolder || '';
-  input.focus();
-  input.select();
+  browsePath = currentFolder || null;
+  await browseTo(browsePath || '/');
+  setTimeout(() => input.focus(), 50);
 }
 
 function hideFolderDialog(): void {
   $('#folder-dialog').style.display = 'none';
+}
+
+async function browseTo(path: string): Promise<void> {
+  const listEl = $('#folder-list');
+  const bcEl = $('#folder-breadcrumb');
+  const input = $('#folder-input') as HTMLInputElement;
+  listEl.innerHTML = '<div class="spinner"></div>';
+
+  try {
+    const res = await fetch(`/api/browse?path=${encodeURIComponent(path)}`);
+    const data: BrowseResponse = await res.json();
+
+    if (data.error) {
+      listEl.innerHTML = `<div style="padding:16px;color:#f85149;font-size:13px">${esc(data.error)}</div>`;
+      return;
+    }
+
+    browsePath = data.path;
+    input.value = data.path;
+    renderBreadcrumb(data.path, bcEl);
+    renderFolderList(data.entries, listEl);
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : 'Failed to browse';
+    listEl.innerHTML = `<div style="padding:16px;color:#f85149;font-size:13px">${esc(msg)}</div>`;
+  }
+}
+
+function renderBreadcrumb(path: string, el: HTMLElement): void {
+  const parts = path.split('/').filter(Boolean);
+  let html = `<span data-path="/">/</span>`;
+  let accum = '';
+
+  for (let i = 0; i < parts.length; i++) {
+    accum += '/' + parts[i];
+    const p = accum;
+    if (i < parts.length - 1) {
+      html += `<span data-path="${esc(p)}">${esc(parts[i])}</span><span class="sep">/</span>`;
+    } else {
+      html += `<span style="color:#e6edf3;font-weight:500">${esc(parts[i])}</span>`;
+    }
+  }
+
+  el.innerHTML = html;
+  el.querySelectorAll('span[data-path]').forEach((el) => {
+    const span = el as HTMLElement;
+    span.onclick = () => browseTo(span.dataset.path!);
+  });
+}
+
+function renderFolderList(entries: BrowseEntry[], el: HTMLElement): void {
+  const dirs = entries.filter((e) => e.isDir);
+  const files = entries.filter((e) => !e.isDir);
+
+  if (dirs.length === 0 && files.length === 0) {
+    el.innerHTML = '';
+    return;
+  }
+
+  let html = '';
+  for (const dir of dirs) {
+    html += `<div class="folder-list-item" data-path="${esc(dir.path)}">
+      <span class="folder-list-icon">&#128193;</span>
+      <span class="folder-list-name">${esc(dir.name)}</span>
+    </div>`;
+  }
+
+  if (files.length > 0) {
+    html += `<div class="folder-list-item" style="color:#484f58;cursor:default;border-top:1px solid #30363d">
+      <span class="folder-list-icon">&#128196;</span>
+      <span class="folder-list-name">${files.length} file${files.length > 1 ? 's' : ''}</span>
+    </div>`;
+  }
+
+  el.innerHTML = html;
+
+  el.querySelectorAll('.folder-list-item[data-path]').forEach((el) => {
+    const item = el as HTMLElement;
+    item.onclick = () => {
+      browseTo(item.dataset.path!);
+    };
+  });
 }
 
 async function setFolder(path: string): Promise<void> {
@@ -366,11 +462,19 @@ $('#search-overlay').addEventListener('click', (e: Event) => {
 $('#homeBtn').addEventListener('click', goHome);
 $('#openFolderBtn').addEventListener('click', showFolderDialog);
 $('#folder-cancel').addEventListener('click', hideFolderDialog);
-$('#folder-open').addEventListener('click', () =>
+$('#folder-go').addEventListener('click', () =>
   setFolder(($('#folder-input') as HTMLInputElement).value),
 );
+$('#folder-home').addEventListener('click', async () => {
+  const res = await fetch('/api/home');
+  const data = await res.json();
+  browseTo(data.path);
+});
+$('#folder-open').addEventListener('click', () => {
+  if (browsePath) setFolder(browsePath);
+});
 $('#folder-input').addEventListener('keydown', (e: KeyboardEvent) => {
-  if (e.key === 'Enter') setFolder(($('#folder-input') as HTMLInputElement).value);
+  if (e.key === 'Enter') browseTo(($('#folder-input') as HTMLInputElement).value);
 });
 $('#folder-dialog').addEventListener('click', (e: Event) => {
   if (e.target === $('#folder-dialog')) hideFolderDialog();

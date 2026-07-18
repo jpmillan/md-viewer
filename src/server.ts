@@ -1,7 +1,7 @@
 import express, { Request, Response } from 'express';
 import { marked } from 'marked';
-import { readFileSync, writeFileSync, existsSync, statSync } from 'fs';
-import { join, extname } from 'path';
+import { readFileSync, writeFileSync, existsSync, statSync, readdirSync } from 'fs';
+import { join, extname, resolve, isAbsolute } from 'path';
 import hljs from 'highlight.js';
 import { escapeHtml, getDocsDir, buildTree, buildSearchIndex } from './lib.js';
 import type { Config } from './lib.js';
@@ -105,6 +105,48 @@ app.get('/api/search-index', (req: Request, res: Response) => {
   } catch (e) {
     const message = e instanceof Error ? e.message : 'Unknown error';
     res.status(400).json({ error: message });
+  }
+});
+
+// --- API: browse directories ---
+
+interface BrowseEntry {
+  name: string;
+  path: string;
+  isDir: boolean;
+}
+
+app.get('/api/home', (_req: Request, res: Response) => {
+  res.json({ path: process.env.HOME || process.env.USERPROFILE || '/' });
+});
+
+app.get('/api/browse', (req: Request, res: Response) => {
+  const rawPath = (req.query.path as string) || '';
+  const target = rawPath.trim() || (isAbsolute(process.cwd()) ? process.cwd() : join(process.env.HOME || process.env.USERPROFILE || '/', ''));
+
+  try {
+    const resolved = resolve(target);
+    if (!statSync(resolved).isDirectory()) {
+      return res.status(400).json({ error: 'Not a directory', path: resolved });
+    }
+
+    const entries = readdirSync(resolved, { withFileTypes: true })
+      .filter((e) => !e.name.startsWith('.'))
+      .sort((a, b) => {
+        if (a.isDirectory() !== b.isDirectory()) return a.isDirectory() ? -1 : 1;
+        return a.name.localeCompare(b.name);
+      })
+      .slice(0, 200)
+      .map((e): BrowseEntry => ({
+        name: e.name,
+        path: join(resolved, e.name),
+        isDir: e.isDirectory(),
+      }));
+
+    res.json({ path: resolved, entries, parent: join(resolved, '..') });
+  } catch (e) {
+    const message = e instanceof Error ? e.message : 'Unknown error';
+    res.status(400).json({ error: message, path: target });
   }
 });
 

@@ -36,13 +36,18 @@
 
   <!-- Folder picker dialog -->
   <div id="folder-dialog" class="folder-dialog" style="display:none">
-    <div class="folder-modal">
+    <div class="folder-modal folder-modal-lg">
       <h2>Open Folder</h2>
-      <p>Enter the absolute path to a folder containing markdown files.</p>
-      <input id="folder-input" type="text" placeholder="/path/to/your/docs" spellcheck="false">
+      <div class="folder-path-bar">
+        <input id="folder-input" type="text" placeholder="/path/to/your/docs" spellcheck="false">
+        <button id="folder-go" class="btn-sm" title="Go to path">Go</button>
+        <button id="folder-home" class="btn-sm btn-home" title="Go to home directory">Home</button>
+      </div>
+      <div id="folder-breadcrumb" class="folder-breadcrumb"></div>
+      <div id="folder-list" class="folder-list"></div>
       <div class="folder-dialog-buttons">
         <button id="folder-cancel" class="btn-secondary">Cancel</button>
-        <button id="folder-open" class="btn-primary">Open</button>
+        <button id="folder-open" class="btn-primary">Use this folder</button>
       </div>
     </div>
   </div>
