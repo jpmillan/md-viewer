@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Markdown Viewer</title>
+  <script src="https://unpkg.com/htmx.org@2.0.3"></script>
+  <script src="https://cdn.jsdelivr.net/npm/fuse.js@7.0.0"></script>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/@highlightjs/cdn-assets@11.10.0/styles/github-dark.min.css">
+</head>
+<body>
+  <nav id="sidebar">
+    <div class="nav-header">
+      <h1 class="home-btn" id="homeBtn" title="Go home">Markdown Viewer</h1>
+      <button class="folder-btn" id="openFolderBtn" title="Open folder">Open Folder</button>
+    </div>
+    <div id="folderPath" class="folder-path" style="display:none"></div>
+    <div id="sidebar-content"></div>
+  </nav>
+  <main id="content">
+    <div class="empty-state">Select a file from the sidebar</div>
+  </main>
+
+  <!-- Search overlay -->
+  <div id="search-overlay" class="search-overlay" style="display:none">
+    <div class="search-modal">
+      <div class="search-input-wrap">
+        <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="search-input" type="text" placeholder="Search files... (headings, code, body, YAML)" autocomplete="off" spellcheck="false">
+        <kbd class="search-kbd">ESC</kbd>
+      </div>
+      <div id="search-results" class="search-results"></div>
+    </div>
+  </div>
+
+  <!-- Folder picker dialog -->
+  <div id="folder-dialog" class="folder-dialog" style="display:none">
+    <div class="folder-modal">
+      <h2>Open Folder</h2>
+      <p>Enter the absolute path to a folder containing markdown files.</p>
+      <input id="folder-input" type="text" placeholder="/path/to/your/docs" spellcheck="false">
+      <div class="folder-dialog-buttons">
+        <button id="folder-cancel" class="btn-secondary">Cancel</button>
+        <button id="folder-open" class="btn-primary">Open</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
