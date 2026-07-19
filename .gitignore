@@ -6,3 +6,5 @@ config.json
 public/app.js
 public/app.js.map
 *:Zone.Identifier
+skills/
+AGENTS.md
